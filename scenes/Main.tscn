@@ -1,0 +1,88 @@
+[gd_scene load_steps=7 format=3 uid="uid://b6tcr8ksngn4e"]
+
+[ext_resource type="Script" uid="uid://b55fnjm5u3yj5" path="res://scripts/main.gd" id="1_0bbpv"]
+[ext_resource type="PackedScene" uid="uid://bxgs08seraca" path="res://scenes/Player.tscn" id="2_rarhs"]
+[ext_resource type="PackedScene" uid="uid://dwmchnr8ie4bq" path="res://scenes/UI.tscn" id="3_vcsgt"]
+[ext_resource type="Script" uid="uid://bu6yavju1utqx" path="res://scripts/ui/level_up_panel.gd" id="4_vcsgt"]
+[ext_resource type="Script" uid="uid://bannff6o62118" path="res://scripts/upgrades/upgrade_manager.gd" id="5_c01mt"]
+[ext_resource type="Script" uid="uid://cl8skr435rhkj" path="res://scripts/hud_risk.gd" id="6_c01mt"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_0bbpv")
+
+[node name="Player" parent="." instance=ExtResource("2_rarhs")]
+
+[node name="EnemySpawner" type="Timer" parent="."]
+autostart = true
+
+[node name="UpgradeManager" type="Node" parent="."]
+script = ExtResource("5_c01mt")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="UI" parent="CanvasLayer" instance=ExtResource("3_vcsgt")]
+
+[node name="LevelUpPanel" type="Control" parent="CanvasLayer/UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_vcsgt")
+
+[node name="Panel" type="Panel" parent="CanvasLayer/UI/LevelUpPanel"]
+custom_minimum_size = Vector2(520, 300)
+layout_mode = 0
+offset_right = 520.0
+offset_bottom = 300.0
+
+[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/UI/LevelUpPanel/Panel"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/UI/LevelUpPanel/Panel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CanvasLayer/UI/LevelUpPanel/Panel/MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Btn1" type="Button" parent="CanvasLayer/UI/LevelUpPanel/Panel/MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Btn2" type="Button" parent="CanvasLayer/UI/LevelUpPanel/Panel/MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Btn3" type="Button" parent="CanvasLayer/UI/LevelUpPanel/Panel/MarginContainer/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("6_c01mt")
+
+[node name="Control" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="MarginContainer" type="MarginContainer" parent="HUD/Control"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HUD/Control/MarginContainer"]
+layout_mode = 2
+
+[node name="RiskLabel" type="Label" parent="HUD/Control/MarginContainer/HBoxContainer"]
+layout_mode = 2
+
+[node name="RiskBar" type="ProgressBar" parent="HUD/Control/MarginContainer/HBoxContainer"]
+layout_mode = 2
+
+[connection signal="timeout" from="EnemySpawner" to="." method="_on_enemy_spawner_timeout"]

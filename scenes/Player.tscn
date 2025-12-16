@@ -1,0 +1,46 @@
+[gd_scene load_steps=5 format=3 uid="uid://bxgs08seraca"]
+
+[ext_resource type="Script" uid="uid://bsnxh0bi8infb" path="res://scripts/player.gd" id="1_p0vlq"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_v6fml"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3li8b"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_mdl7e"]
+
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("1_p0vlq")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_v6fml")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="Hurtbox" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CapsuleShape2D_3li8b")
+
+[node name="PickupArea" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PickupArea"]
+shape = SubResource("CircleShape2D_mdl7e")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+z_index = 10
+offset_left = -9.0
+offset_top = -9.0
+offset_right = 9.0
+offset_bottom = 9.0
+color = Color(0, 0, 0, 1)
+
+[node name="AutoShoot" type="Timer" parent="."]
+wait_time = 0.45
+autostart = true
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+
+[connection signal="area_entered" from="Hurtbox" to="." method="_on_hurtbox_area_entered"]
+[connection signal="area_entered" from="PickupArea" to="." method="_on_pickup_area_entered"]
+[connection signal="timeout" from="AutoShoot" to="." method="_on_auto_shoot_timeout"]
