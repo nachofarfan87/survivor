@@ -27,15 +27,13 @@ func choose(index: int) -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	print("[UPGRADE_MENU] player=", player)
 
+	# 1) Aplicar efecto del upgrade
 	if player:
 		UpgradeDB.apply(player, String(data.get("id", "")))
 
-	var add := float(data.get("risk_add", 0.0))
-	print("[UPGRADE_MENU] risk_add=", add, " | RM.risk antes=", RM.risk)
-
-	if add > 0.0:
-		RM.on_upgrade_chosen(add)
-
+	# 2) Aplicar riesgo (fuente única)
+	print("[UPGRADE_MENU] RM.risk antes=", RM.risk)
+	UpgradeDB.apply_risk_for_upgrade(data)
 	print("[UPGRADE_MENU] RM.risk despues=", RM.risk, " tier=", RM.tier)
 
 	hide()

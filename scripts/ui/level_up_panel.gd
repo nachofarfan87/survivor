@@ -10,15 +10,17 @@ class_name LevelUpPanel
 @onready var btn2: Button = %Btn2
 @onready var btn3: Button = %Btn3
 
-# 👇 IMPORTANTE: nodo panel (ruta relativa a tu escena actual)
 @onready var panel: Control = $CenterContainer/Panel
 
 var upgrade_manager: UpgradeManager
 var player: Node2D
 var current_choices: Array[Dictionary] = []
 
-# Offset opcional para que no tape al player (sube un poco el panel)
 @export var panel_offset := Vector2(0, -140)
+
+# ✅ RUTA A: aplicar riesgo por level-up desde el panel
+# Ponelo en false si tu sistema de XP ya llama RM.on_level_up() en otro lado.
+@export var apply_risk_on_open := true
 
 func _ready() -> void:
 	hide()
@@ -31,7 +33,6 @@ func _ready() -> void:
 	btn2.pressed.connect(func(): _pick(1))
 	btn3.pressed.connect(func(): _pick(2))
 
-	# Wrap + tamaños
 	btn1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	btn2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	btn3.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -55,7 +56,6 @@ func _resolve_player() -> Node2D:
 		var p = get_node(player_path)
 		if p is Node2D:
 			return p
-	# fallback: buscar en escena actual
 	var root = get_tree().current_scene
 	if root and root.has_node("Player"):
 		var p2 = root.get_node("Player")
@@ -72,6 +72,10 @@ func open_for_level(level: int) -> void:
 	if upgrade_manager == null or player == null:
 		return
 
+	# ✅ Riesgo por subir de nivel (si no está aplicado en otro lado)
+	if apply_risk_on_open and Engine.has_singleton("RM") and RM:
+		RM.on_level_up(1)
+
 	current_choices = upgrade_manager.get_choices(3)
 
 	title_label.text = "NIVEL %d - Elegí una mejora" % level
@@ -82,39 +86,29 @@ func open_for_level(level: int) -> void:
 	show()
 	get_tree().paused = true
 
-	# ✅ posicionar el panel sobre el jugador
 	call_deferred("_position_panel_over_player")
 
 func _position_panel_over_player() -> void:
 	if player == null or panel == null:
 		return
 
-	# Convertimos la posición global del player a coordenadas de pantalla (viewport)
 	var cam := get_viewport().get_camera_2d()
 	var screen_pos: Vector2
 
 	if cam:
-		# En Godot 4, Camera2D tiene get_screen_center_position(); pero lo más robusto:
-		# Convertimos mundo->pantalla: (player - cam_center) + (viewport_size/2)
 		var cam_center = cam.get_screen_center_position()
 		screen_pos = (player.global_position - cam_center) + (get_viewport_rect().size * 0.5)
 	else:
-		# Si no hay cámara, asumimos mundo==pantalla
 		screen_pos = player.global_position
 
 	screen_pos += panel_offset
 
-	# Queremos que el panel quede centrado en ese punto
 	var desired = screen_pos - (panel.size * 0.5)
 
-	# Clamp para que no se salga de la pantalla
 	var vp = get_viewport_rect().size
 	desired.x = clamp(desired.x, 8.0, vp.x - panel.size.x - 8.0)
 	desired.y = clamp(desired.y, 8.0, vp.y - panel.size.y - 8.0)
 
-	# ⚠️ IMPORTANTE:
-	# Para moverlo libremente, el Panel debe estar en Layout Mode: Position
-	# y NO depender de CenterContainer para centrar.
 	panel.position = desired
 
 func _rarity_label(r: String) -> String:
